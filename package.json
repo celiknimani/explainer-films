@@ -9,6 +9,7 @@
     "preview": "node tools/preview.js",
     "new": "node tools/new.js",
     "still": "python3 tools/still.py",
+    "check": "python3 tools/check.py",
     "narrate": "python3 tools/narrate.py",
     "render": "python3 tools/render.py",
     "audio": "python3 tools/audio.py",
