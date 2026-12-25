@@ -16,7 +16,7 @@ python3 -m playwright install chromium
    ```bash
    npm run still starter intro:5 numbers:6.5
    ```
-2. If you changed the engine, check one frame of every film in `films/`.
+2. If you changed the engine, check one frame of every film in `films/` and run `npm run check <film>` on each.
 3. If you changed narration timing, run `npm run narrate <film>` and confirm `cues.json` did not change for films you did not mean to touch.
 
 ## Conventions

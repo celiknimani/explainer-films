@@ -23,7 +23,7 @@ with sync_playwright() as p:
         if float(t) > info[i]['D']: print(f'note: {names[i]} is only {info[i]["D"]}s long; {t}s is past its end and will show the transition')
         d = pg.evaluate(f'window.frame({i},{t})'); ims.append(Image.open(io.BytesIO(base64.b64decode(d.split(",")[1]))).convert('RGB')); print(names[i], t, '%.2fs' % (time.time() - t0))
     b.close()
-n = len(ims); cols = 2 if n > 1 else 1; rows = (n + cols - 1) // cols; w = 1920 if a.full else (960 if n > 1 else 1280); h = w * 9 // 16
+n = len(ims); cols = 2 if n > 1 else 1; rows = (n + cols - 1) // cols; w0, h0 = ims[0].size; w = w0 if a.full else ((960 if n > 1 else 1280) * w0 // max(w0, h0) if h0 <= w0 else (540 if n > 1 else 720)); h = w * h0 // w0
 sheet = Image.new('RGB', (cols * w, rows * h))
 for i, im in enumerate(ims): sheet.paste(im.resize((w, h), Image.LANCZOS), ((i % cols) * w, (i // cols) * h))
 out = a.out or f'films/{a.film}/out/still.jpg'

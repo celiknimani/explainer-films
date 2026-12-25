@@ -15,12 +15,13 @@ export const sstep = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const ease = (t, t0, d = 0.5) => { const x = clamp((t - t0) / d); return 1 - Math.pow(1 - x, 3); };
 // Motion personality: how things enter and how the camera moves. play() sets one per film so films do not all move alike.
 // overshoot: bounce on entrances. speed: entrance tempo. enter: 2D entrance type. camEase: camera easing.
+// Every camera easing runs one way and stops on its target: an overshoot on the camera drags the whole picture back past the fixed overlay.
 // There is no idle camera sway on purpose: a camera that floats back and forth makes the picture wobble against the fixed overlay.
 export const MOTIONS = {
   bouncy: { overshoot: 0.25, speed: 1, enter: 'pop', camEase: 'smooth' },
   snappy: { overshoot: 0.08, speed: 1.5, enter: 'slide', camEase: 'sharp' },
   smooth: { overshoot: 0, speed: 0.7, enter: 'fade', camEase: 'smooth' },
-  playful: { overshoot: 0.5, speed: 1.1, enter: 'drop', camEase: 'spring' },
+  playful: { overshoot: 0.5, speed: 1.1, enter: 'drop', camEase: 'glide' },
 };
 export const TRANSITIONS = ['bands', 'iris', 'blinds', 'push', 'fade'];
 export const MOTION = { name: 'bouncy', transition: 'bands', ...MOTIONS.bouncy };
@@ -143,7 +144,7 @@ export function segMatrix(a, b, th, out = new THREE.Matrix4(), th2 = th) {   // 
 }
 export function rod(a, b, r, mat, ol = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); m.applyMatrix4(segMatrix(a, b, r * 2)); m.castShadow = true; if (ol) outline(m, ol); return m; }
 // ---------- camera keys
-const camEase = x => MOTION.camEase === 'sharp' ? (x < 0.5 ? 16 * x ** 5 : 1 - (-2 * x + 2) ** 5 / 2) : MOTION.camEase === 'spring' ? 1 + 2.0 * (x - 1) ** 3 + 1.0 * (x - 1) ** 2 : sstep(x);
+const camEase = x => MOTION.camEase === 'sharp' ? (x < 0.5 ? 16 * x ** 5 : 1 - (-2 * x + 2) ** 5 / 2) : MOTION.camEase === 'glide' ? 1 - (1 - x) ** 3 : sstep(x);
 export function camKeys(t, keys, frame) {   // keys: {t, p:[x,y,z], l:[x,y,z], f}
   let a = keys[0], b = keys[0], k = 0;
   if (t >= keys[keys.length - 1].t) a = b = keys[keys.length - 1];
