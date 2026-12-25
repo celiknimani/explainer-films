@@ -1,0 +1,18 @@
+{ "voice": "bm_george:0.7+bm_lewis:0.3", "lang": "en-gb", "speed": 1.0, "tail": 3.6,
+  "scenes": {
+    "intro": [
+      "Paid marketing, organic marketing, or both?",
+      { "say": "Follow the ball.", "speed": 0.92 }
+    ],
+    "race": [
+      "Paid marketing jumps every time you spend, and drops when you stop.",
+      "Organic starts small, but every bounce builds on the last.",
+      "Together, paid gives the lift, and organic keeps it climbing.",
+      { "say": "That is how you clear the goal, and stay above it.", "speed": 0.95 }
+    ],
+    "outro": [
+      "Agentic Inbound runs paid, search and AI as one system.",
+      "Want both working for you?",
+      { "say": "Reach out at Agentic Inbound dot com.", "speed": 0.96 }
+    ]
+  } }

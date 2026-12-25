@@ -1,8 +1,8 @@
-// Start a new film from a template.  Usage: npm run new <name> [starter|explainer|engineering|sales|<existing film>]
+// Start a new film from a template.  Usage: npm run new <name> [starter|explainer|engineering|sales|kinetic|<existing film>]
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), [name, from = 'starter'] = process.argv.slice(2);
-const ALIAS = { explainer: 'kosovo-electricity', engineering: 'liburna', sales: 'acme-sales' }, src = path.join(ROOT, 'films', ALIAS[from] || from), dst = path.join(ROOT, 'films', name || '');
-if (!name || !/^[a-z0-9-]+$/.test(name)) { console.error('Usage: npm run new <name> [starter|explainer|engineering|sales]   (name: lowercase letters, digits, dashes)'); process.exit(1); }
+const ALIAS = { explainer: 'kosovo-electricity', engineering: 'liburna', sales: 'acme-sales', kinetic: 'kinetic-demo' }, src = path.join(ROOT, 'films', ALIAS[from] || from), dst = path.join(ROOT, 'films', name || '');
+if (!name || !/^[a-z0-9-]+$/.test(name)) { console.error('Usage: npm run new <name> [starter|explainer|engineering|sales|kinetic]   (name: lowercase letters, digits, dashes)'); process.exit(1); }
 if (!fs.existsSync(src)) { console.error(`No template "${from}".`); process.exit(1); }
 if (fs.existsSync(dst)) { console.error(`films/${name} already exists.`); process.exit(1); }
 fs.cpSync(src, dst, { recursive: true, filter: p => !/[\\/](out|narr)([\\/]|$)/.test(p) });

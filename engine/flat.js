@@ -1,7 +1,9 @@
 // Flat: a 2D motion-graphics engine. One large board, one camera that travels over it, and no cuts between scenes.
 // A film is a single function of time, draw(T), with T in seconds from the start of the film. No three.js is loaded.
 // See docs/api.md, "Flat films". films/alfabeti-line is the example.
-export const W = 1920, H = 1080, out = document.getElementById('out'), ctx = out.getContext('2d');
+export let W = 1920, H = 1080; export const out = document.getElementById('out'), ctx = out.getContext('2d');
+// Call before laying anything out to change the frame, e.g. frameSize(1080, 1920) for a vertical reel.
+export function frameSize(w, h) { W = w; H = h; out.width = w; out.height = h; }
 export const INK = '#14151A', PAPER = '#FBFAF7', MUTE = '#8A8D96', HAIR = '#E3E2DD';
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
 export const prog = (t, t0, d = 1) => clamp((t - t0) / d);                       // 0 to 1 over d seconds from t0

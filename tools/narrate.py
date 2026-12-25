@@ -3,6 +3,7 @@ Writes films/<film>/narr/<scene>.wav and films/<film>/cues.json ({scene: {q: [ph
 The cue file is what keeps animation in sync with the voice: scenes read q[i] instead of hard-coded times.
 A phrase is a string, or {"say": "...", "speed": 0.96} to slow down or speed up that phrase alone.
 "voice" is one Kokoro voice, or a blend such as "af_heart:0.6+af_sarah:0.4" (weights are optional and are normalised).
+"bpm" (optional) stretches the pause at the end of each scene so the next one starts on a beat of music at that tempo.
 Usage: python3 tools/narrate.py <film>"""
 import sys, os, json, urllib.request
 import numpy as np, soundfile as sf
@@ -34,5 +35,6 @@ for sc in names:
         q.append(round(t, 2)); out += [s, np.zeros(int(gap * sr), np.float32)]; t += len(s) / sr + gap
     sf.write(os.path.join(d, 'narr', f'{sc}.wav'), np.concatenate(out), 24000)
     cues[sc] = {'q': q, 'D': round(t + (tail if sc == names[-1] else S.get('hold', 0.8)), 1)}
+    if S.get('bpm'): bt = 60 / S['bpm']; cues[sc]['D'] = round(int(np.ceil(cues[sc]['D'] / bt - 1e-6)) * bt, 4)
 json.dump(cues, open(os.path.join(d, 'cues.json'), 'w'), indent=1)
 print({n: c['D'] for n, c in cues.items()}, 'total %.1fs' % sum(c['D'] for c in cues.values()))
