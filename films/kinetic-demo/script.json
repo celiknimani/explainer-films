@@ -1,0 +1,13 @@
+{
+ "voice": "af_heart:0.6+af_sarah:0.4",
+ "lang": "en-us",
+ "speed": 1.05,
+ "bpm": 120,
+ "hold": 0.3,
+ "tail": 1.6,
+ "scenes": {
+  "hook": ["Big words", "land on the voice."],
+  "count": ["Numbers run,", "then hold perfectly still."],
+  "cut": ["And every scene", "starts on the beat."]
+ }
+}

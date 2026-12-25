@@ -115,6 +115,26 @@ class Mix:
     def ev(self, scene, t, sound, pan=0.5): self._add(self.S, sound, self.start[scene] + t, pan)       # effect at t seconds into a scene
     def transitions(self, amp=0.45):
         for n in self.order[1:]: self._add(self.S, whoosh(0.9, amp), self.start[n] - 0.45)
+    def bed(self, path, level=0.5, fade=2.0):
+        """Use a finished music track (relative to the film's folder) in place of generated music. It is cut to the film's length and faded out."""
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(self.dir, path), '-ac', '2', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64); k = min(self.n, len(x)); self.mus = np.zeros((self.n, 2)); self.mus[:k] = x[:k]
+        f = min(k, int(fade * sr)); self.mus[k - f:k] *= np.linspace(1, 0, f)[:, None]; self.mus *= level
+        if k < self.n: print(f'note: {path} ends {(self.n - k) / sr:.1f}s before the film does')
+    def reel(self, amp=1.0):
+        """Effects for a kinetic reel, read from the film itself so they always match the picture: a sound into every shot, a thud on every slam()."""
+        from playwright.sync_api import sync_playwright
+        from _browser import serve, launch, open_film
+        port = serve()
+        with sync_playwright() as p: b = launch(p); d = open_film(b, port, self.film, verbose=False).evaluate('window.reel()'); b.close()
+        for x in d['shots'][1:]:
+            t, j = x['t'], x['join']
+            if j in ('slab', 'push', 'whip'): self._add(self.S, whoosh(0.55, 0.22 * amp, 500, 5200), t - 0.18, 0.4 if j == 'whip' else 0.5)
+            elif j == 'zoom': self._add(self.S, whoosh(0.7, 0.2 * amp, 300, 3500), t - 0.25)
+            elif j == 'iris': self._add(self.S, whoosh(0.8, 0.16 * amp, 400, 3000), t - 0.1)
+            elif j == 'flash': self._add(self.S, riser(1.2, 0.18 * amp), t - 1.2); self._add(self.S, bell(midi(84), 1.4, 0.18 * amp), t)
+        for t in d['hits']: self._add(self.S, thud(0.3 * amp), t)
+        print(f"reel: {len(d['shots'])} shots, {len(d['hits'])} hits")
     def music(self, preset='auto', level=0.8, seed=None, energy=None, bpm=None):
         """preset: a fixed tune (bright, upbeat, calm), a generated mood (warm, tense, playful, cinematic, tech, folk),
         'auto' to let the film's name pick a mood, or your own dict. seed: any number or text for a different tune in the same mood.

@@ -39,7 +39,7 @@ The first run downloads the voice model (about 350 MB).
 Make your own:
 
 ```bash
-npm run new my-film         # or: npm run new my-film explainer | engineering | sales
+npm run new my-film         # or: npm run new my-film explainer | engineering | sales | kinetic
 ```
 
 | Step | Command | What you edit |
@@ -47,7 +47,7 @@ npm run new my-film         # or: npm run new my-film explainer | engineering | 
 | 1. Script | | `films/my-film/script.json`: phrases per scene |
 | 2. Voice | `npm run narrate my-film` | writes `cues.json`, the phrase timings |
 | 3. Scenes | `npm run preview my-film` | `film.js`: one function per scene |
-| 4. Check | `npm run still my-film intro:3.5` | fix layout before any long render |
+| 4. Check | `npm run still my-film intro:3.5`, then `npm run check my-film` | fix layout and drifting text before any long render |
 | 5. Finish | `npm run film my-film -- --skip-narration` | final mp4 in `out/` |
 
 Animations start on narration cues (`q[1] + 0.3`), so changing the script re-times the film.
@@ -69,6 +69,10 @@ npm run film kosovo-electricity -- --style blueprint
 
 There is also a flat style for infographic motion design: 2D shapes, large type and one camera travelling over a single board with no cuts. It has its own small engine and renders in about real time. See [Flat films](docs/api.md#flat-films).
 
+Flat films can also use bounce charts: balls hopping along a baseline to compare growth, with light serif titles on a deep plum background (or a light one with `--style paper`). See [`films/paid-plus-organic`](films/paid-plus-organic) and [Bounce charts](docs/api.md#bounce-charts).
+
+For promo reels there is a kinetic style: short shots cut on the beat, with big type that lands on the spoken words. See [`films/kinetic-demo`](films/kinetic-demo) and [Kinetic reels](docs/api.md#kinetic-reels).
+
 Any scene can also be drawn in an isometric view, without perspective, for stacks, exploded diagrams and process layouts. It works with every style. See [Isometric views](docs/api.md#isometric-views).
 
 ## Layout
@@ -76,7 +80,7 @@ Any scene can also be drawn in an isometric view, without perspective, for stack
 ```
 engine/    renderer, overlay graphics, staging, styles, reusable parts
 films/     one folder per film: script.json, cues.json, film.js, audio.py
-tools/     narrate, voice, still, render, mix, preview, new
+tools/     narrate, voice, still, check, render, mix, preview, new
 docs/      API reference
 skills/    instructions for AI coding agents
 ```
@@ -87,7 +91,7 @@ Scenes are code, so an agent can write them. [`AGENTS.md`](AGENTS.md) and the [s
 
 ## Limits
 
-- **Output** is 1920 x 1080. Vertical and square are not supported yet.
+- **Output** is 1920 x 1080. Flat films can also be vertical or square; 3D films cannot yet.
 - **Speed:** rendering uses the CPU by default, about one frame per second per worker on a small cloud machine. `--gpu` uses your graphics card and is not benchmarked yet.
 - **Parts** cover what the examples needed. New subjects need new models.
 - **Line styles** (`blueprint`, `neon`) draw only models that have an outline.

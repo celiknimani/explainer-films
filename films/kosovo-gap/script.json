@@ -1,0 +1,14 @@
+{
+ "voice": "bm_george",
+ "speed": 1.04,
+ "lang": "en-gb",
+ "tail": 0.8,
+ "scenes": {
+  "gap": [
+   "Demand, meanwhile, keeps growing.",
+   "Many homes heat with electricity, so cold evenings push the grid to its limit.",
+   "On New Year's Eve, demand hit a record: one thousand six hundred and twenty-four megawatts.",
+   "All the working plants together add up to about one thousand two hundred and sixty."
+  ]
+ }
+}

@@ -93,7 +93,7 @@ play(order, CUES, scenes, { motion: 'snappy', transition: 'push' });
 | `bouncy` | Pop with overshoot, cards drop in | Smooth |
 | `snappy` | Fast slide-up, almost no bounce | Sharp starts and stops |
 | `smooth` | Slow fades | Smooth |
-| `playful` | Big bounce and wobble | Slight overshoot |
+| `playful` | Big bounce | Quick start, soft landing |
 
 `transition`: `bands`, `iris`, `blinds`, `push`, `fade` or `cut`. Colours come from `wipe: { c1, c2 }`.
 
@@ -101,13 +101,14 @@ Leave both out and they are picked from the film's folder name, so a new film do
 
 ## Keeping the picture steady
 
-The overlay is fixed to the screen and the 3D scene is not, so any small back-and-forth movement in 3D shows up as wobble against the text. Five rules prevent it:
+The overlay is fixed to the screen and the 3D scene is not, so any small back-and-forth movement in 3D shows up as wobble against the text. These rules prevent it:
 
 - **The camera moves one way per shot.** Write a move as two or more `camKeys` keys and let it end. Never add a sine or other sway to the camera; the engine has no idle camera float for this reason.
-- **Hold the camera while text is pinned to a model.** A panel placed with `proj()` or `at()` is recomputed every frame, so under a moving camera it slides by fractions of a pixel and its text shimmers. End the camera move before the first pinned panel appears: the last key's time can be a cue, such as `{ t: q[2] - 0.4, ... }`. Callouts made with `call()` are fine under a moving camera, because only the leader line follows the point and the label stays put.
+- **Hold the camera while text is pinned to a model.** A panel placed with `proj()` or `at()` is recomputed every frame, so under a moving camera it slides by fractions of a pixel and its text shimmers. Names placed on a map with `proj()` count as pinned. End the camera move before the first pinned panel appears: the last key's time can be a cue, such as `{ t: q[2] - 0.4, ... }`. Callouts made with `call()` are fine under a moving camera, because only the leader line follows the point and the label stays put.
 - **Idle motion travels or turns one way.** Spinning rotors, flowing coins, rising steam and a turning globe read as life. A model that bobs or rocks about a fixed position on a slow loop reads as wobble.
 - **Moving things cast no shadows unless the shadow is the point.** Coins, sparks, cards and other small items that fly across a scene drag grey blobs over walls and ground, and those read as flicker. Give them `castShadow = false`. Shadows belong to things that stand still or move slowly as a whole.
-- **Check motion, not only layout.** A single still cannot show this. `npm run still my-film scene:6-11` draws six frames across a range; anything that should hold still must sit in the same place in all six.
+- **Run the checker.** `npm run check my-film` steps through every frame and fails if text drifts, if the camera sways or overshoots, or if a thin strip shows along the edge of the finished video. It reads positions from the film's code, so it takes seconds and works before any render. A slow camera move that carries all the text on a flat board is reported as a note, not a fault. It does not look at shadows or at models that bob.
+- **Then look at the motion yourself.** A single still cannot show this. `npm run still my-film scene:6-11` draws six frames across a range; anything that should hold still must sit in the same place in all six.
 
 ## Isometric views
 
@@ -174,6 +175,7 @@ Render at 30 frames a second: `npm run film <name> -- --skip-narration --fps 30`
 | `stop(x, y, T, t0, col)` | A stop on a line: a ringed dot that pops in with one ripple |
 | `disc`, `ring`, `box`, `rule` | Circle, arc, rounded rectangle, straight line; `ring` and `rule` take a progress value |
 | `flood(sx, sy, k, col)` | A colour that grows from a screen point until it fills the picture, or shrinks back into it |
+| `frameSize(w, h)` | Change the frame from 1920 x 1080, e.g. `frameSize(1080, 1920)` for a vertical reel. Call it before building camera keys |
 | `play(order, cues, draw, { cam, fonts })` | Registers the film. `fonts: [{ family, url, weight }]` are loaded first |
 
 Rules for this style:
@@ -184,6 +186,70 @@ Rules for this style:
 - Keep to paper, ink, one accent, and at most three more colours when lines must be told apart.
 - Text that would still be on screen at the next stop needs a `t1`.
 - Motion blur is automatic while the camera moves (`cam` passed to `play`): each frame averages up to 40 moments inside one sixtieth of a second.
+
+## Bounce charts
+
+A style for flat films, in `engine/parts/bounce.js`: a ball hops along a baseline and leaves its arcs behind as a line. Hop heights tell the story, a dashed goal line gives the scale, `+ $` marks where money or effort goes in, and a flag goes up where the ball first clears the goal. Several panels stacked on one screen, with the balls running at the same pace, compare approaches side by side. Titles are set in Fraunces, a light serif, on one deep background colour. `films/paid-plus-organic` is the example, a vertical reel.
+
+```js
+import { themeFromStyle, serifFonts, serif, track, drawTrack } from '../../engine/parts/bounce.js';
+const TH = themeFromStyle();                                   // plum by default, paper with --style paper
+const tr = track([[120, 140, 1], [90, 70, 0], [60, 0, 0]], 70, 640);   // hops: [width, height, kick]; height 0 rolls flat
+drawTrack(tr, T, { th: TH, col: TH.lines[0], goal: 150, t0: 2, t1: 16, a: 1 });
+play(ORDER, CUES, draw, { cam, fonts: serifFonts() });
+```
+
+| Function | What it does |
+|---|---|
+| `THEMES.plum`, `THEMES.paper` | Colours: background, ink, mute, faint, three line colours (the third, `'grad'`, strokes the brand gradient), button |
+| `themeFromStyle()` | The theme named by `--style` (`paper`), otherwise `plum`. One script renders both looks |
+| `serifFonts()`, `serif(s, x, y, T, t0, o)` | Load Fraunces; serif text with the same rise-in as `type()`. `o.it` for italic |
+| `track(hops, x0, y0)` | Lay hops left to right from a baseline. Returns the path, the kick positions and each hop's top |
+| `drawTrack(tr, T, o)` | Baseline, goal, trail, ball, kick labels and flag. `o`: `th`, `col`, `goal`, `a` (dim a panel), `t0`, `t1` (the ball's run), `appear`, `kick` (label, default `+ $`), `w` |
+| `headX`, `timeAt`, `firstOver` | Where the ball is at a time, when it reaches an x, the first hop over the goal |
+
+Rules for this style:
+
+- Keep hop data in a JSON file next to the film, so `audio.py` can put a knock on each landing at the same times.
+- Give every panel the same total width and the same run, so the balls stay level and the comparison is fair.
+- Dim the panels the narration is not about (`a` around 0.3) and bring them all back for the conclusion.
+- Hops drawn from real figures are data and need a `SOURCES.md`; illustrative hops must not carry numbers.
+
+## Kinetic reels
+
+A style for flat films, in `engine/parts/kinetic.js`: short shots joined by real transitions, big type that lands on spoken words, and cuts on the beat. It suits product reels and promos, usually vertical. `films/kinetic-demo` is the example: `npm run new <name> kinetic` starts from it. Everything in `engine/flat.js` can be used inside a shot.
+
+```js
+import { frameSize, clear, ring, play, loadJSON } from '../../engine/flat.js';
+import { reel, beat, spoken, slam, rise, count, pushIn } from '../../engine/parts/kinetic.js';
+frameSize(1080, 1920);
+const R = reel(ORDER, CUES, { accent: '#FF4500' }), BEAT = beat({ bpm: 120 }), say = spoken(WORDS, R.start);
+R.shot('hook', 0, (T, t0) => { clear(); pushIn(T, t0, () => ring(540, 1300, 200, 12, '#FF4500')); slam('Most claims', 540, 700, T, say('hook', 'most')); });
+R.shot('hook', 2.4, T => { clear('#14151A'); rise('are never checked', 540, 900, T, [say('hook', 'are'), say('hook', 'never'), say('hook', 'checked')], { col: '#FFFFFF' }); }, 'slab');
+play(ORDER, CUES, R.draw, { cam: R.cam });
+```
+
+| Function | What it does |
+|---|---|
+| `reel(order, cues, { accent })` | Returns `shot`, `draw` and `cam` for `play()`, and `start`, the time each scene begins |
+| `R.shot(scene, t, draw, join, { d, col, at })` | A shot that starts `t` seconds into a scene. `draw(T, t0)` paints the whole frame. `join`: `cut`, `flash`, `slab`, `push`, `whip`, `zoom` or `iris` |
+| `slam(s, x, y, T, t0, o)` | One line that drops onto the frame and stops. Shrinks to fit `max`. Adds a thud to the soundtrack unless `quiet` |
+| `rise(s, x, y, T, times, o)` | Words that rise one by one, each at its own time, or in sequence from one start time. `hi` colours one word |
+| `count(a, b, x, y, T, t0, { fmt, d })` | A figure that counts up while it lands |
+| `spoken(words, start)` | Looks up when a word is said, from the `words.json` that `tools/voice.py` writes |
+| `beat({ bpm })`, `beat({ period, offset })` | `snap(t)` gives the nearest beat; `pulse(T)` is 1 on each beat and fades |
+| `pushIn(T, t0, fn, { by, over })` | A slow zoom that keeps a held shot alive |
+| `within(x, y, scale, degrees, fn)`, `hit(T)` | Draw something placed, scaled and turned; mark a moment that gets a thud |
+
+Rules for this style:
+
+- **Type stops and then holds still.** Put pictures and charts in `pushIn()`, never type. Nothing pulses to the beat except graphics.
+- **One idea per shot,** five words or fewer in the largest type, and a new shot every 1.5 to 3 seconds.
+- **Every shot needs its own picture:** a chart, an object or a figure that shows what the words say.
+- **Vary the joins.** Use `flash` once, for the reveal, and `iris` for the ending.
+- **Land words when they are spoken.** Use `words.json` for this; phrase starts alone feel loose.
+- **Cut on the beat.** Set `"bpm"` in `script.json` and the same `bpm` in `m.music()`, and every scene starts on a beat. For a finished track, measure its beat and use `m.bed('music/bed.mp3')`.
+- In `audio.py`, `m.reel()` reads the shots and slams from the film and places their sounds.
 
 ## Narration: script.json
 
@@ -197,6 +263,7 @@ Rules for this style:
 | `voice` | A Kokoro voice (`bm_george`, `bf_emma`, `af_heart`, ...) or a weighted blend of several, joined with `+` |
 | `lang` | `en-gb` or `en-us`; match it to the voice (`b*` voices are British, `a*` American) |
 | `speed` | Default pace. A phrase written as `{ "say", "speed" }` sets its own |
+| `bpm` | Optional. Lengthens the end of each scene so that the next one starts on a beat at this tempo |
 | `lead`, `pause`, `short_pause`, `hold`, `tail` | Silence before the first phrase, after a sentence, after a comma, at the end of a scene and at the end of the film |
 
 A flat read is usually the voice, not the script. Measured on the same lines, `bf_emma` moves through about 6.6 semitones of pitch, `af_heart` about 9.4 and `af_sarah` about 12. Blending a clean voice with a livelier one keeps the first one's quality and adds movement. Vary the pace too: slow the questions and the closing line by a few percent, and speed up short lists.
@@ -244,5 +311,7 @@ m.music('folk', energy='arc')                                      # a built-in 
 | 0.85 and up | A second percussion layer and an upper octave |
 
 Higher energy is also mixed a few decibels louder. Use low values for questions and careful passages, high ones for growth, action and the close.
+
+`m.bed('music/track.mp3', level=0.5)` uses a finished track in place of generated music, cut to length and faded out. Check that its licence allows it.
 
 Effects: `pop_`, `tick`, `thud`, `whoosh`, `riser`, `buzz`, `bell`. Place them with the same cue arithmetic the scene uses, so sound and picture stay together.
