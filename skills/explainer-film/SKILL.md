@@ -90,6 +90,7 @@ Use the isometric view when the request says isometric, 2.5D, exploded view, tec
 - Voice: the default read can be flat. In `script.json`, choose a voice with pitch range or blend two (`"voice": "af_heart:0.6+af_sarah:0.4"`), and set the pace of single phrases with `{ "say": "...", "speed": 0.95 }`: slower for questions and the close, quicker for short lists.
 - Music: pass an energy per scene, `m.music(mood, energy=dict(intro=0.35, growth=1.0))`, so instruments enter and drop out with the story. Low for questions and careful passages, high for growth, action and the ending.
 
+- Effects: give each moving thing the sound of its material, keep one loudest moment per film with quiet around it (`suck`, `m.hush`), and let repeated motion climb a scale (`m.climb`). See "Effects" in `docs/api.md`.
 
 ## Honesty
 

@@ -21,4 +21,5 @@ Rules:
 - When a kinetic, typography-led, beat-cut or promo reel is asked for, use `engine/parts/kinetic.js` on the flat engine and follow "Kinetic reels" in `docs/api.md`. `films/kinetic-demo` is the example.
 - Where a scene shows a quantity, first look for a way the scene itself can be the chart before adding a chart panel beside it. `films/kosovo-gap` lights one window per megawatt.
 - Give the sound some movement: pick a voice with pitch range (or a blend), vary the pace of phrases, and pass `energy` per scene to `m.music()` so the arrangement rises and falls with the story (`docs/api.md`).
+- Effects follow "Effects" in `docs/api.md`: a material for each sound, one loudest moment with quiet around it, and repeated motion that climbs a scale.
 - Match the existing code style: small pure helpers, no frameworks, no build step.
