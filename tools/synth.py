@@ -70,6 +70,14 @@ def riser(dur, amp=0.4):
     return amp * (np.linspace(0, 1, n) ** 1.5) * (np.sin(2 * np.pi * np.cumsum(180 * (2.6 ** (t / dur))) / sr) * 0.6 + 0.4 * noise(dur, 800, 6000))
 def buzz(amp=0.4): n = int(0.28 * sr); t = np.arange(n) / sr; return amp * np.sign(np.sin(2 * np.pi * 110 * t)) * 0.5 * np.minimum(1, t / 0.01) * np.minimum(1, (0.28 - t) / 0.05)
 midi = lambda k: 440 * 2 ** ((k - 69) / 12)
+def swish(dur=0.18, amp=0.3): x = noise(dur, 1200, 6000); return amp * x * np.sin(np.pi * np.linspace(0, 1, len(x)) ** 0.6) ** 1.5       # paper: a word, card or map sliding in
+def crack(amp=0.5):                                 # something breaks: a snap and three splinters
+    n = int(0.14 * sr); t = np.arange(n) / sr; x = noise(0.14, 1400, 9000) * np.exp(-t * 90); y = noise(0.14, 3000, 10000)
+    for at, g in ((0.033, 0.5), (0.067, 0.32), (0.1, 0.2)): i = int(at * sr); x[i:] += g * y[:n - i] * np.exp(-t[:n - i] * 250)
+    return amp * x / np.abs(x).max()
+def suck(dur=0.22, amp=0.35):                       # air pulled in; place it so that it ends on the loudest hit
+    n = int(dur * sr); u = np.linspace(0, 1, n); x = sum(noise(dur, c * 0.7, c * 1.4) * np.exp(-((u - i / 7) * 6) ** 2) for i, c in enumerate(np.geomspace(300, 5000, 8)))
+    return amp * x / np.abs(x).max() * u ** 3 * np.minimum(1, (1 - u) * 60)
 
 # ---------------------------------------------------------------- music presets: tempo, 8-bar chord loop, bell melody
 MUSIC = {
@@ -113,6 +121,13 @@ class Mix:
         i = int(t * sr)
         if 0 <= i < self.n: x = x[:self.n - i]; buf[0][i:i + len(x)] += x * (1 - pan); buf[1][i:i + len(x)] += x * pan
     def ev(self, scene, t, sound, pan=0.5): self._add(self.S, sound, self.start[scene] + t, pan)       # effect at t seconds into a scene
+    def climb(self, scene, times, root=69, scale=(0, 3, 5, 7, 10), amp=0.16, sound=marimba, pan=0.5):
+        """One note per time, each a step higher: rows, layers, bars, counters. root is a MIDI note in the music's key."""
+        for i, t in enumerate(times): self.ev(scene, t, sound(midi(root + 12 * (i // len(scale)) + scale[i % len(scale)]), 0.6, amp), pan)
+    def hush(self, scene, t, d=0.5, back=0.3):
+        """Stop the music for d seconds from t seconds into a scene, so the hit there lands harder. Call it after music() or bed()."""
+        if self.mus is None: raise SystemExit('hush(): call music() or bed() first')
+        s = np.arange(self.n) / sr - self.start[scene] - t; self.mus *= np.clip(np.maximum(-s / 0.02, (s - d) / back), 0, 1)[:, None]
     def transitions(self, amp=0.45):
         for n in self.order[1:]: self._add(self.S, whoosh(0.9, amp), self.start[n] - 0.45)
     def bed(self, path, level=0.5, fade=2.0):

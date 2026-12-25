@@ -314,4 +314,19 @@ Higher energy is also mixed a few decibels louder. Use low values for questions 
 
 `m.bed('music/track.mp3', level=0.5)` uses a finished track in place of generated music, cut to length and faded out. Check that its licence allows it.
 
-Effects: `pop_`, `tick`, `thud`, `whoosh`, `riser`, `buzz`, `bell`. Place them with the same cue arithmetic the scene uses, so sound and picture stay together.
+### Effects
+
+`pop_`, `tick`, `thud`, `whoosh`, `riser`, `buzz`, `bell`, `marimba`, `swish` (paper sliding), `crack` (something breaks) and `suck` (air before a hit). Place them with the same cue arithmetic the scene uses, so sound and picture stay together.
+
+```python
+hit = q[2] + 0.4
+m.ev('failure', hit - 0.22, suck()); m.ev('failure', hit, thud()); m.ev('failure', hit, crack())
+m.hush('failure', hit)                                             # the music stops for half a second
+m.climb('stack', [q[1] + 0.2 * i for i in range(6)])               # six layers, six rising notes
+```
+
+- **Material:** decide what each moving thing is made of and give it that sound: paper sliding, wood knocking, glass, a cloth-soft card. One pop for everything sounds cheap.
+- **One loudest moment** per film, on the turn of the story. Everything else stays below it.
+- **Room around it:** `suck()` ending on the hit, and `m.hush()` for half a second after it.
+- **Repeated motion climbs:** rows, layers, bars or counters step up a scale in the film's key (`m.climb()`). A bounce gets quieter and higher.
+
